@@ -29,7 +29,7 @@ img{max-width:100%}
   --bg:#EFF1EE; --surface:#FFFFFF; --sunk:#E4E7E2; --ink:#14161B; --muted:#5B616C; --line:#D3D7D0;
   --tower:#16181D; --tower-ink:#F1F2EE; --tower-muted:#9EA4AE; --tower-line:#2E323A;
   --accent:#FFC000; --accent-ink:#1B1600; --accent-soft:#FFF2C7; --focus:#1F5FD6;
-  --cl:#2457C5; --el:#D46400; --co:#13875A; --bad:#BF3328; --good:#13875A;
+  --cl:#2457C5; --el:#D46400; --co:#13875A; --cp:#7A3FB8; --bad:#BF3328; --good:#13875A;
   --f-display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
   --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -37,12 +37,12 @@ img{max-width:100%}
   --bg:#111317; --surface:#191C21; --sunk:#22262C; --ink:#ECEDEA; --muted:#9AA0AA; --line:#2C3037;
   --tower:#0A0B0D; --tower-ink:#F1F2EE; --tower-muted:#8D939D; --tower-line:#25282E;
   --accent:#FFC000; --accent-ink:#1B1600; --accent-soft:#3A3010; --focus:#7FA8FF;
-  --cl:#6E9BFF; --el:#FF9A3D; --co:#3CC48C; --bad:#FF7A6E; --good:#3CC48C; color-scheme:dark}}
+  --cl:#6E9BFF; --el:#FF9A3D; --co:#3CC48C; --cp:#B48CFF; --bad:#FF7A6E; --good:#3CC48C; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111317; --surface:#191C21; --sunk:#22262C; --ink:#ECEDEA; --muted:#9AA0AA; --line:#2C3037;
   --tower:#0A0B0D; --tower-ink:#F1F2EE; --tower-muted:#8D939D; --tower-line:#25282E;
   --accent:#FFC000; --accent-ink:#1B1600; --accent-soft:#3A3010; --focus:#7FA8FF;
-  --cl:#6E9BFF; --el:#FF9A3D; --co:#3CC48C; --bad:#FF7A6E; --good:#3CC48C; color-scheme:dark}
+  --cl:#6E9BFF; --el:#FF9A3D; --co:#3CC48C; --cp:#B48CFF; --bad:#FF7A6E; --good:#3CC48C; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
@@ -161,6 +161,24 @@ table.st{border-collapse:collapse;width:100%;font-size:14px}
 .st td.pos.z-co{box-shadow:inset 4px 0 0 var(--co)}
 .st td.pos.z-q{box-shadow:inset 4px 0 0 var(--accent)}
 .st tr.hl td{background:var(--accent-soft)}
+.st tr.sum td{border-top:2px solid var(--line);font-weight:700}
+.st th .cdot,.cdot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;box-shadow:0 0 0 1.5px rgba(0,0,0,.25)}
+.plink{background:none;border:0;padding:0;margin:0;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.plink:hover{text-decoration-color:currentColor}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.tile .k{font-family:var(--f-display);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font-family:var(--f-display);font-weight:800;font-size:30px;line-height:1.05}
+.tile .s{font-size:13px;color:var(--muted)}
+.pl-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.pl-name{font-family:var(--f-display);font-weight:800;font-size:32px;letter-spacing:.02em;text-transform:uppercase;line-height:1;margin:0;text-wrap:balance}
+.tro{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-family:var(--f-display);font-weight:700;font-size:14px;letter-spacing:.03em}
+.tro i{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1.5px rgba(0,0,0,.2)}
+.facts{list-style:none;margin:0;display:grid;gap:8px}
+.facts li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.facts b{font-family:var(--f-display);font-size:18px}
+.facts .plink{font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:.02em}
+@media (max-width:560px){.pl-name{font-size:26px}.tile .v{font-size:26px}}
 .st td.dim{color:var(--muted)}
 .st.wide .name{position:sticky;left:0;background:var(--surface);z-index:1}
 .st.wide th.name{background:var(--accent)}
@@ -263,7 +281,8 @@ const S = {
   config: undefined, cycles: {}, sel: null, resFor: null,
   R: {gir:{}, sq:{}, sl:{}, ko:{}}, resLoaded: {},
   view: 'gironi', ui: freshUI(), confirmNew: false, popped: new Set(),
-  save: 'ok', mode: 'loading', readOnly: false
+  save: 'ok', mode: 'loading', readOnly: false,
+  stat: {tab:'albo', p:null}, all: null, allAt: 0, allLoading: false, allErr: null
 };
 function freshUI(){ return {gi:0, gr:[null,null,null,null], tr:null, slg:0, slr:Array(13).fill(null), slPhase:null, cup:'cl', kr:{}, cls:'gen'}; }
 try { const v = localStorage.getItem('camp-view'); if (v) S.view = v; } catch(e) {}
@@ -416,6 +435,8 @@ function subscribeRes(){
   const n = S.sel;
   if (S.resFor === n) return;
   unsubRes.forEach(u => u()); unsubRes = [];
+  /* i risultati appena inseriti nel ciclo che lasci restano validi per le statistiche */
+  if (S.all && S.resFor && DOCS.every(k => S.resLoaded[k])){ S.all[S.resFor] = S.R; S.allAt = Date.now(); }
   S.resFor = n; S.R = {gir:{}, sq:{}, sl:{}, ko:{}}; S.resLoaded = {};
   if (!n) return;
   for (const k of DOCS){
@@ -679,6 +700,9 @@ const ACT = {
   cup: d => { S.ui.cup = d.c; render(); },
   kr: d => { S.ui.kr[d.p] = +d.i; render(); },
   cls: d => { S.ui.cls = d.c; render(); },
+  sttab: d => { S.stat.tab = d.t; render(); },
+  player: d => { S.stat.tab = 'scheda'; S.stat.p = +d.p; S.view = 'statistiche'; try { localStorage.setItem('camp-view', 'statistiche'); } catch(e) {} render(); window.scrollTo(0, 0); },
+  reloadall: () => { S.allErr = null; loadAll(true); },
   roll: d => {
     const cy = S.cycles[S.sel], [kind, x, y] = d.s.split(':');
     if (kind === 'gir') rollKeys('gir', girRounds(cy, +x)[+y].map(m => m.key));
@@ -720,6 +744,7 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.classList.contains('sc')) commitScore(t);
   else if (t.id === 'cyclesel'){ S.sel = +t.value; S.ui = freshUI(); S.confirmNew = false; subscribeRes(); render(); }
+  else if (t.id === 'plsel'){ S.stat.p = t.value === '' ? null : +t.value; render(); }
   else if (t.id === 'importfile' && t.files && t.files[0]){
     t.files[0].text().then(txt => {
       try { const d = JSON.parse(txt); if (d.app !== 'campionato' || !d.docs) throw 0; S.importData = d; S.importMsg = ''; }
@@ -794,7 +819,7 @@ function counts(cy){
 
 function renderTop(){
   const cfg = S.config, cur = (cfg && cfg.current) || 0, cy = S.cycles[S.sel];
-  const nav = [['gironi','Gironi'],['squadre','Squadre'],['superlega','Superlega'],['coppe','Coppe europee'],['coppa','Coppa'],['classifiche','Classifiche'],['dati','Dati']];
+  const nav = [['gironi','Gironi'],['squadre','Squadre'],['superlega','Superlega'],['coppe','Coppe europee'],['coppa','Coppa'],['classifiche','Classifiche'],['statistiche','Statistiche'],['dati','Dati']];
   let prog = '';
   if (cy){
     const c = counts(cy);
@@ -832,7 +857,7 @@ function view(){
   if (S.mode === 'local') h += `<div class="warn">Firebase non è configurato: i risultati restano solo in questo browser. Compila config.js per sincronizzare telefono e PC.</div>`;
   if (S.readOnly) h += `<div class="warn">Puoi consultare il campionato ma non modificarlo.</div>`;
   if (S.confirmNew) h += vConfirmNew();
-  const V = {gironi:vGironi, squadre:vSquadre, superlega:vSuperlega, coppe:vCoppe, coppa:vCoppa, classifiche:vClassifiche};
+  const V = {gironi:vGironi, squadre:vSquadre, superlega:vSuperlega, coppe:vCoppe, coppa:vCoppa, classifiche:vClassifiche, statistiche:vStatistiche};
   return h + (V[S.view] || vGironi)(cy);
 }
 
@@ -1046,27 +1071,127 @@ function vCoppe(cy){
 }
 function vCoppa(cy){ return `<section class="sec">${vKO('cp', cy.cp, PTS_COPPA, 'Coppa')}<p class="sub">Tabellone a 128 sorteggiato all'avvio del ciclo, con 24 bye al primo turno.</p></section>`; }
 
+/* ---------- Dati di tutta la stagione: statistiche e dettaglio coppe ---------- */
+const CUP_KEYS = ['cl', 'el', 'co', 'cp', 'sk'];
+const CUP_INFO = {
+  cl:{name:'Champions League', short:'Champions', pts:20, col:'var(--cl)'},
+  el:{name:'Europa League', short:'Europa', pts:10, col:'var(--el)'},
+  co:{name:'Conference League', short:'Conference', pts:5, col:'var(--co)'},
+  cp:{name:'Coppa', short:'Coppa', pts:PTS_COPPA, col:'var(--cp)'},
+  sk:{name:'Superlega', short:'Superlega', pts:PTS_SL, col:'var(--ink)'}
+};
+const REACH = {Finale:'Finalista', Semifinali:'Semifinale', Quarti:'Quarti', Ottavi:'Ottavi', Sedicesimi:'Sedicesimi', 'Secondo turno':'2° turno', 'Primo turno':'1° turno'};
+let factsCache = {key:null, map:new Map()};
+const byNameP = (a, b) => pname(a.p).localeCompare(pname(b.p));
+const sortGen = rows => rows.sort((a, b) => b.t - a.t || b.g - a.g || byNameP(a, b));
+
+async function loadAll(force){
+  if (S.allLoading || (S.all && !force)) return;
+  S.allLoading = true; S.allErr = null; scheduleRender();
+  try {
+    const out = {};
+    await Promise.all(cycleList().map(async n => {
+      const r = {};
+      await Promise.all(DOCS.map(async k => { const s = await store.doc(`res/${cid(n)}-${k}`).get(); r[k] = s.exists ? ((s.data() || {}).r || {}) : {}; }));
+      out[n] = r;
+    }));
+    S.all = out; S.allAt = Date.now();
+  } catch(e){ S.allErr = (e && (e.message || e.code)) || 'Errore'; }
+  S.allLoading = false; render();
+}
+function resOf(n){
+  if (n === S.resFor && DOCS.every(k => S.resLoaded[k])) return S.R;
+  return S.all && S.all[n] ? S.all[n] : null;
+}
+/* null quando i dati sono pronti, altrimenti il messaggio da mostrare */
+function needAll(){
+  if (S.allErr) return `<div class="warn">Non riesco a caricare i risultati dei cicli: ${esc(S.allErr)} <button class="btn ghost sm" data-act="reloadall">Riprova</button></div>`;
+  const missing = cycleList().some(n => !resOf(n));
+  if ((!S.all || missing) && !S.allLoading) setTimeout(() => loadAll(true), 0);
+  if (!S.all || missing) return `<p class="note">Carico i risultati di tutti i cicli…</p>`;
+  return null;
+}
+function cycleFacts(n){
+  const cy = S.cycles[n], R = resOf(n);
+  if (!cy || !R) return null;
+  const live = R === S.R;
+  if (factsCache.key !== S.allAt) factsCache = {key:S.allAt, map:new Map()};
+  if (!live && factsCache.map.has(n)) return factsCache.map.get(n);
+  const gt = range(4).map(gi => { const ms = girRounds(cy, gi).flat(); return {gi, ms, rows: standings(cy.groups[gi], ms, R.gir), done: ms.every(m => complete(R.gir[m.key]))}; });
+  const groupOf = new Array(NP), posOf = new Array(NP);
+  gt.forEach(t => t.rows.forEach((r, i) => { groupOf[r.p] = t.gi; posOf[r.p] = i; }));
+  const ko = {};
+  for (const k of CUP_KEYS) if (cy[k]) ko[k] = koRounds(cy[k], k, R.ko);
+  const slMs = range(13).map(gi => slRounds(cy, gi).flat());
+  const slt = slMs.map((ms, gi) => standings(cy.sl[gi], ms, R.sl));
+  const slGroup = new Array(NP), slPos = new Array(NP);
+  slt.forEach((rows, gi) => rows.forEach((r, i) => { slGroup[r.p] = gi; slPos[r.p] = i; }));
+  const tt = teamTable(cy, R.sq);
+  const teamOf = new Array(NP); cy.teams.forEach((ps, t) => ps.forEach(p => { teamOf[p] = t; }));
+  const teamPos = new Array(8); tt.rows.forEach((r, i) => { teamPos[r.t] = i; });
+  const f = {n, cy, R, gt, girDone: gt.every(t => t.done), groupOf, posOf, ko, slMs, slt, slGroup, slPos,
+    slDone: slMs.every(ms => ms.every(m => complete(R.sl[m.key]))), tt, teamOf, teamPos, aw: computeAwards(cy, R)};
+  if (!live) factsCache.map.set(n, f);
+  return f;
+}
+const allFacts = () => cycleList().map(cycleFacts).filter(Boolean);
+function koReach(k, p){
+  if (!k) return null;
+  for (let r = 0; r < k.rounds.length; r++){
+    const m = k.rounds[r].find(x => x.a === p || x.b === p);
+    if (!m) return null;
+    const rn = REACH[ROUND_NAME[k.rounds[r].length]];
+    if (m.w == null) return {txt: rn + ' (in corso)', open:true};
+    if (m.w !== p) return {txt: rn};
+  }
+  return {txt:'<b>Vinta</b>', win:true};
+}
+const plink = p => `<button class="plink" data-act="player" data-p="${p}">${nm(p)}</button>`;
+const z = v => v ? `<td>${v}</td>` : '<td class="dim">0</td>';
+const dot = col => `<i style="background:${col}"></i>`;
+
 /* Classifiche */
 function cycleList(){ return Object.keys(S.cycles).map(Number).sort((a, b) => a - b); }
 function vClassifiche(cy){
   const c = S.ui.cls;
-  const tabs = `<div class="chips big">${[['gen','Generale'],['ind','Campionato individuale'],['sq','Campionato a squadre']].map(([k, l]) => `<button class="chip${k === c ? ' on' : ''}" data-act="cls" data-c="${k}" id="cls-${k}">${l}</button>`).join('')}</div>`;
+  const tabs = `<div class="chips big">${[['gen','Generale'],['cic','Generale per ciclo'],['comp','Generale per competizione'],['ind','Campionato individuale'],['sq','Campionato a squadre']].map(([k, l]) => `<button class="chip${k === c ? ' on' : ''}" data-act="cls" data-c="${k}" id="cls-${k}">${l}</button>`).join('')}</div>`;
   const filt = `<input class="filter" id="flt" type="search" placeholder="Cerca una giocatrice" aria-label="Cerca una giocatrice">`;
   const cyc = cycleList(), players = S.config.players;
   const sum = (key, p) => cyc.reduce((t, n) => t + ((S.cycles[n].awards && S.cycles[n].awards[key] || [])[p] || 0), 0);
-  const byName = (a, b) => pname(a.p).localeCompare(pname(b.p));
+  const cols = range(NCYC).map(i => i + 1);
+  const trow = (x, i, cells) => `<tr data-n="${esc(pname(x.p).toLowerCase())}"><td class="pos">${i + 1}</td><td class="name">${plink(x.p)}</td>${cells}<td class="tot">${x.t}</td></tr>`;
+  const title = t => `<div class="row spread"><h2 class="excel-title">${t}</h2>${filt}</div>`;
   let body = '';
   if (c === 'gen'){
-    const rows = players.map((_, p) => { const g = sum('g', p), co = sum('c', p), s = sum('s', p); return {p, g, co, s, t: g + co + s}; })
-      .sort((a, b) => b.t - a.t || b.g - a.g || byName(a, b));
-    body = `<div class="row spread"><h2 class="excel-title">CLASSIFICA GENERALE</h2>${filt}</div>
-      ${tbl([['Pos'],['Giocatrice','name'],['Punti gare'],['Punti coppe'],['Punti squadre'],['Totale']],
-        rows.map((x, i) => `<tr data-n="${esc(pname(x.p).toLowerCase())}"><td class="pos">${i + 1}</td><td class="name">${nm(x.p)}</td><td>${x.g}</td><td>${x.co}</td><td>${x.s}</td><td class="tot">${x.t}</td></tr>`))}
-      <p class="sub">Punti gare dai gironi, punti coppe da Champions, Europa, Conference, Coppa e Superlega, punti squadre dal campionato a squadre. Sono conteggiati i punti già assegnati.</p>`;
+    const rows = sortGen(players.map((_, p) => { const g = sum('g', p), co = sum('c', p), s = sum('s', p); return {p, g, co, s, t: g + co + s}; }));
+    body = `${title('CLASSIFICA GENERALE')}
+      ${tbl([['Pos'],['Giocatrice','name'],['Punti gare'],['Punti coppe'],['Punti squadre'],['Totale']], rows.map((x, i) => trow(x, i, `<td>${x.g}</td><td>${x.co}</td><td>${x.s}</td>`)))}
+      <p class="sub">Punti gare dai gironi, punti coppe da Champions, Europa, Conference, Coppa e Superlega, punti squadre dal campionato a squadre. Sono conteggiati i punti già assegnati. Tocca un nome per aprire la scheda della giocatrice.</p>`;
+  } else if (c === 'cic'){
+    const tot = (n, p) => { const a = S.cycles[n].awards || {}; return ((a.g || [])[p] || 0) + ((a.c || [])[p] || 0) + ((a.s || [])[p] || 0); };
+    const rows = sortGen(players.map((_, p) => ({p, g: sum('g', p), t: cyc.reduce((s, n) => s + tot(n, p), 0)})));
+    body = `${title('CLASSIFICA GENERALE PER CICLO')}
+      ${tbl([['Pos'],['Giocatrice','name'], ...cols.map(n => ['C' + n]), ['Totale']], rows.map((x, i) => trow(x, i, cols.map(n => S.cycles[n] ? `<td>${tot(n, x.p)}</td>` : '<td class="dim">–</td>').join(''))), 'wide')}
+      <p class="sub">Per ogni ciclo la somma di punti tappa, coppe e campionato a squadre.</p>`;
+  } else if (c === 'comp'){
+    const w = needAll();
+    if (w) body = w;
+    else {
+      const fs = allFacts();
+      const rows = sortGen(players.map((_, p) => {
+        const x = {p, g:0, s:0}; CUP_KEYS.forEach(k => { x[k] = 0; });
+        fs.forEach(f => { x.g += f.aw.g[p]; x.s += f.aw.s[p]; CUP_KEYS.forEach(k => { if (f.ko[k] && f.ko[k].champion === p) x[k] += CUP_INFO[k].pts; }); });
+        x.t = x.g + x.s + CUP_KEYS.reduce((a, k) => a + x[k], 0);
+        return x;
+      }));
+      body = `${title('CLASSIFICA GENERALE PER COMPETIZIONE')}
+        ${tbl([['Pos'],['Giocatrice','name'],['Gironi'], ...CUP_KEYS.map(k => [CUP_INFO[k].short]), ['Squadre'],['Totale']],
+          rows.map((x, i) => trow(x, i, `<td>${x.g}</td>${CUP_KEYS.map(k => z(x[k])).join('')}${z(x.s)}`)), 'wide')}
+        <p class="sub">Punti di ogni competizione sommati su tutti i cicli: Champions 20, Europa 10, Conference 5, Coppa 25, Superlega 30 a vittoria.</p>`;
+    }
   } else {
     const key = c === 'ind' ? 'g' : 's', doneKey = c === 'ind' ? 'gir' : 'sq';
-    const cols = range(NCYC).map(i => i + 1);
-    const rows = players.map((_, p) => ({p, t: sum(key, p)})).sort((a, b) => b.t - a.t || byName(a, b));
+    const rows = players.map((_, p) => ({p, t: sum(key, p)})).sort((a, b) => b.t - a.t || byNameP(a, b));
     const cell = (n, p) => { const cyN = S.cycles[n]; if (!cyN || !(cyN.awards && cyN.awards.done && cyN.awards.done[doneKey])) return '<td class="dim">–</td>'; return `<td>${cyN.awards[key][p]}</td>`; };
     let teamPart = '';
     if (c === 'sq'){
@@ -1074,16 +1199,144 @@ function vClassifiche(cy){
       teamPart = `<h3>Squadre · ciclo ${cy.n}${tt.done ? '' : ' (in corso)'}</h3>${tbl([['Pos'],['Squadra','name'],['Pt'],['G'],['V'],['N'],['P'],['Diff'],['Pt a testa']],
         tt.rows.map((x, i) => `<tr><td class="pos">${i + 1}</td><td class="name"><span class="row" style="gap:8px">${teamTag(x.t)}</span></td><td class="tot">${x.PT}</td><td>${x.G}</td><td>${x.V}</td><td>${x.N}</td><td>${x.P}</td><td>${x.D > 0 ? '+' + x.D : x.D}</td><td class="tot">${PTS_SQ[i]}</td></tr>`))}`;
     }
-    body = `${teamPart}<div class="row spread"><h2 class="excel-title">${c === 'ind' ? 'CLASSIFICA CAMPIONATO INDIVIDUALE' : 'CLASSIFICA CAMPIONATO A SQUADRE'}</h2>${filt}</div>
-      ${tbl([['Pos'],['Giocatrice','name'], ...cols.map(n => ['C' + n]), ['Totale']],
-        rows.map((x, i) => `<tr data-n="${esc(pname(x.p).toLowerCase())}"><td class="pos">${i + 1}</td><td class="name">${nm(x.p)}</td>${cols.map(n => cell(n, x.p)).join('')}<td class="tot">${x.t}</td></tr>`), 'wide')}
+    body = `${teamPart}${title(c === 'ind' ? 'CLASSIFICA CAMPIONATO INDIVIDUALE' : 'CLASSIFICA CAMPIONATO A SQUADRE')}
+      ${tbl([['Pos'],['Giocatrice','name'], ...cols.map(n => ['C' + n]), ['Totale']], rows.map((x, i) => trow(x, i, cols.map(n => cell(n, x.p)).join(''))), 'wide')}
       <p class="sub">${c === 'ind' ? 'Punti tappa dei gironi per ciclo: 30, 25, 23, 22, 20… fino a 1 per la 21ª.' : 'Punti per ciclo in base alla posizione della propria squadra: 20, 15, 12, 10, 8, 6, 4, 2.'}</p>`;
   }
   return `<section class="sec">${tabs}${body}</section>`;
 }
 
+/* Statistiche */
+function vStatistiche(){
+  const t = S.stat.tab;
+  const tabs = `<div class="chips big">${[['albo',"Albo d'oro"],['scheda','Scheda giocatrice']].map(([k, l]) => `<button class="chip${k === t ? ' on' : ''}" data-act="sttab" data-t="${k}" id="st-${k}">${l}</button>`).join('')}</div>`;
+  const when = S.all && S.allAt ? `<span class="count">Dati delle ${new Date(S.allAt).toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'})}</span> <button class="btn ghost sm" data-act="reloadall" id="reloadall"${S.allLoading ? ' disabled' : ''}>Aggiorna</button>` : '';
+  return `<section class="sec"><div class="row spread">${tabs}<div class="row">${when}</div></div>${t === 'scheda' ? vScheda() : vAlbo()}</section>`;
+}
+
+function vAlbo(){
+  const w = needAll(); if (w) return w;
+  const fs = allFacts();
+  const champ = (f, k) => f.ko[k] && f.ko[k].champion != null ? f.ko[k].champion : null;
+  const arows = fs.map(f => `<tr><td class="pos">C${f.n}</td>${CUP_KEYS.map(k => { const p = champ(f, k); return p == null ? '<td class="dim">–</td>' : `<td class="name">${plink(p)}</td>`; }).join('')}<td class="name">${f.tt.done ? `<span class="row" style="gap:6px">${teamTag(f.tt.rows[0].t)}</span>` : '<span class="dim">–</span>'}</td></tr>`);
+  const T = S.config.players.map((_, p) => ({p, cl:0, el:0, co:0, cp:0, sk:0, sq:0, gv:0}));
+  fs.forEach(f => {
+    CUP_KEYS.forEach(k => { const p = champ(f, k); if (p != null) T[p][k]++; });
+    if (f.tt.done) f.cy.teams[f.tt.rows[0].t].forEach(p => { T[p].sq++; });
+    if (f.girDone) f.gt.forEach(t => { T[t.rows[0].p].gv++; });
+  });
+  T.forEach(x => { x.tot = CUP_KEYS.reduce((s, k) => s + x[k], 0); x.w = CUP_KEYS.reduce((s, k) => s + x[k] * CUP_INFO[k].pts, 0); });
+  const list = T.filter(x => x.tot || x.sq || x.gv).sort((a, b) => b.tot - a.tot || b.w - a.w || b.gv - a.gv || b.sq - a.sq || byNameP(a, b));
+  const hd = k => [`<span class="row" style="gap:6px;justify-content:center"><span class="cdot" style="background:${CUP_INFO[k].col}"></span>${CUP_INFO[k].short}</span>`];
+  return `<h3>Vincitrici per ciclo</h3>
+    ${tbl([['Ciclo'], ...CUP_KEYS.map(hd), ['Squadra campione','name']], arows, 'wide')}
+    <h3>Classifica dei trofei</h3>
+    ${list.length ? tbl([['Pos'],['Giocatrice','name'], ...CUP_KEYS.map(k => [CUP_INFO[k].short]), ['Trofei'],['Gironi vinti'],['Titoli a squadre']],
+      list.map((x, i) => `<tr><td class="pos">${i + 1}</td><td class="name">${plink(x.p)}</td>${CUP_KEYS.map(k => z(x[k])).join('')}<td class="tot">${x.tot}</td>${z(x.gv)}${z(x.sq)}</tr>`), 'wide') : '<p class="note">Ancora nessun trofeo assegnato.</p>'}
+    <p class="sub">Trofei: Champions, Europa, Conference, Coppa e Superlega. A parità contano i punti dei trofei, poi i gironi vinti (primo posto nel girone) e i titoli con la squadra campione.</p>`;
+}
+
+function vScheda(){
+  const w = needAll(); if (w) return w;
+  const players = S.config.players, p = S.stat.p;
+  const order = players.map((_, q) => q).sort((a, b) => pname(a).localeCompare(pname(b)));
+  const sel = `<select id="plsel" class="filter" aria-label="Scegli una giocatrice"><option value="">Scegli una giocatrice…</option>${order.map(q => `<option value="${q}"${q === p ? ' selected' : ''}>${esc(pname(q))}</option>`).join('')}</select>`;
+  if (p == null) return `<div class="row">${sel}</div><p class="note">Scegli una giocatrice dal menu, oppure tocca il suo nome in una classifica.</p>`;
+  const fs = allFacts();
+
+  // Posizione e punti in classifica generale
+  const gen = sortGen(players.map((_, q) => { let g = 0, t = 0; fs.forEach(f => { g += f.aw.g[q]; t += f.aw.g[q] + f.aw.c[q] + f.aw.s[q]; }); return {p:q, g, t}; }));
+  const gi = gen.findIndex(x => x.p === p), me = gen[gi];
+  const cupPts = fs.reduce((s, f) => s + f.aw.c[p], 0), sqPts = fs.reduce((s, f) => s + f.aw.s[p], 0);
+
+  // Trofei
+  const tro = [];
+  fs.forEach(f => {
+    CUP_KEYS.forEach(k => { if (f.ko[k] && f.ko[k].champion === p) tro.push({col: CUP_INFO[k].col, txt: `${CUP_INFO[k].short} · C${f.n}`}); });
+    if (f.tt.done && f.teamOf[p] === f.tt.rows[0].t) tro.push({col: 'var(--muted)', txt: `Squadra ${TEAM[f.tt.rows[0].t]} · C${f.n}`});
+  });
+  const nCups = tro.filter(x => !x.txt.startsWith('Squadra')).length;
+  const girClosed = fs.filter(f => f.girDone);
+  const gironiVinti = girClosed.filter(f => f.posOf[p] === 0).length;
+
+  // Partite
+  const comp = [['gir','Gironi'],['sq','Squadre'],['sl','Superlega'],['ko','Eliminazione diretta']];
+  const st = {}; comp.forEach(([k]) => { st[k] = {G:0, V:0, N:0, P:0, GF:0, GS:0}; });
+  const h2h = new Map();
+  const add = (k, f, s, o) => {
+    const A = st[k]; A.G++; A.GF += f; A.GS += s;
+    const r = f > s ? 'V' : f === s ? 'N' : 'P'; A[r]++;
+    const h = h2h.get(o) || {V:0, N:0, P:0}; h[r]++; h2h.set(o, h);
+  };
+  const scan = (k, ms, R) => { for (const m of ms){
+    if (m.a !== p && m.b !== p) continue;
+    if (m.a == null || m.b == null || m.a < 0 || m.b < 0) continue;
+    const v = R[m.key]; if (!complete(v)) continue;
+    if (m.a === p) add(k, v[1], v[2], m.b); else add(k, v[2], v[1], m.a);
+  } };
+  fs.forEach(f => {
+    scan('gir', f.gt[f.groupOf[p]].ms, f.R.gir);
+    scan('sl', f.slMs[f.slGroup[p]], f.R.sl);
+    scan('sq', sqRounds(f.cy).flatMap(r => r.flatMap(sf => sf.ms)), f.R.sq);
+    Object.keys(f.ko).forEach(k => scan('ko', f.ko[k].rounds.flat(), f.R.ko));
+  });
+  const T = {G:0, V:0, N:0, P:0, GF:0, GS:0}; comp.forEach(([k]) => Object.keys(T).forEach(x => { T[x] += st[k][x]; }));
+  const srow = (l, A, cls = '') => `<tr${cls}><td class="name">${l}</td><td>${A.G}</td><td>${A.V}</td><td>${A.N}</td><td>${A.P}</td><td>${A.GF}</td><td>${A.GS}</td><td>${A.GF - A.GS > 0 ? '+' : ''}${A.GF - A.GS}</td><td>${A.G ? (A.GF / A.G).toFixed(2).replace('.', ',') : '–'}</td></tr>`;
+
+  // Curiosità
+  const hs = [...h2h.entries()].map(([o, h]) => ({o, ...h, G: h.V + h.N + h.P}));
+  const vittima = hs.filter(h => h.V > 0).sort((a, b) => b.V - a.V || a.P - b.P || b.G - a.G)[0];
+  const bestia = hs.filter(h => h.P > 0).sort((a, b) => b.P - a.P || a.V - b.V || b.G - a.G)[0];
+  const sfide = hs.sort((a, b) => b.G - a.G || b.V - a.V)[0];
+  const posList = girClosed.map(f => ({n: f.n, pos: f.posOf[p] + 1}));
+  const best = posList.length ? Math.min(...posList.map(x => x.pos)) : null;
+  const avg = posList.length ? (posList.reduce((s, x) => s + x.pos, 0) / posList.length).toFixed(1).replace('.', ',') : null;
+  const bestCycles = posList.filter(x => x.pos === best).map(x => 'C' + x.n).join(', ');
+  const hstr = h => `${plink(h.o)} <span class="muted">(${h.V} V · ${h.N} N · ${h.P} P)</span>`;
+  const facts = [
+    best != null && `<li><span class="muted">Miglior piazzamento nei gironi</span> <b>${best}ª</b> <span class="muted">(${bestCycles})</span></li>`,
+    avg != null && `<li><span class="muted">Piazzamento medio nei gironi</span> <b>${avg}</b></li>`,
+    vittima && `<li><span class="muted">Vittima preferita</span> ${hstr(vittima)}</li>`,
+    bestia && `<li><span class="muted">Bestia nera</span> ${hstr(bestia)}</li>`,
+    sfide && `<li><span class="muted">Avversaria più affrontata</span> ${hstr(sfide)}</li>`
+  ].filter(Boolean).join('');
+
+  // Ciclo per ciclo
+  const star = done => done ? '' : '<span class="muted">*</span>';
+  const crow = f => {
+    const g = f.groupOf[p], pos = f.posOf[p];
+    const ek = pos < 4 ? 'cl' : pos < 8 ? 'el' : pos < 12 ? 'co' : null;
+    let eu = '<span class="dim">–</span>';
+    if (ek && f.girDone){ const r = koReach(f.ko[ek], p); eu = `${CUP_INFO[ek].short} · ${r ? r.txt : 'da sorteggiare'}`; }
+    const cpR = koReach(f.ko.cp, p), skR = koReach(f.ko.sk, p);
+    const sl = skR ? `Fase finale · ${skR.txt}` : `Girone ${SLL[f.slGroup[p]]} · ${f.slPos[p] + 1}ª${star(f.slDone)}`;
+    const t = f.teamOf[p];
+    const pts = f.aw.g[p] + f.aw.c[p] + f.aw.s[p];
+    return `<tr><td class="pos">C${f.n}</td><td>${GL[g]} · ${pos + 1}ª${star(f.girDone)}</td><td>${f.girDone ? PTS_TAPPA[pos] || 0 : '<span class="dim">–</span>'}</td>
+      <td class="l">${eu}</td><td class="l">${cpR ? cpR.txt : '<span class="dim">–</span>'}</td><td class="l">${sl}</td>
+      <td class="l"><span class="row" style="gap:6px;flex-wrap:nowrap">${teamTag(t)} · ${f.teamPos[t] + 1}ª${star(f.tt.done)}</span></td><td class="tot">${pts}</td></tr>`;
+  };
+
+  return `<div class="row">${sel}</div>
+    <div class="pl-head"><h2 class="pl-name">${nm(p)}</h2><span class="count">${gi + 1}ª in classifica generale</span></div>
+    <div class="tiles">
+      <div class="tile"><span class="k">Punti totali</span><span class="v">${me.t}</span><span class="s">${me.g} gare · ${cupPts} coppe · ${sqPts} squadre</span></div>
+      <div class="tile"><span class="k">Trofei</span><span class="v">${nCups}</span><span class="s">${gironiVinti} gironi vinti</span></div>
+      <div class="tile"><span class="k">Partite</span><span class="v">${T.G}</span><span class="s">${T.V} V · ${T.N} N · ${T.P} P</span></div>
+      <div class="tile"><span class="k">Gol</span><span class="v">${T.GF}–${T.GS}</span><span class="s">fatti e subiti</span></div>
+    </div>
+    ${tro.length ? `<div class="chips">${tro.map(x => `<span class="tro">${dot(x.col)}${x.txt}</span>`).join('')}</div>` : ''}
+    ${facts ? `<ul class="facts card">${facts}</ul>` : ''}
+    <h3>Ciclo per ciclo</h3>
+    ${tbl([['Ciclo'],['Girone'],['Pt tappa'],['Coppa europea','l'],['Coppa','l'],['Superlega','l'],['Squadra','l'],['Punti']], fs.map(crow), 'wide')}
+    <p class="sub">Nelle coppe è indicato il turno raggiunto. L'asterisco segna una posizione provvisoria, in una competizione non ancora conclusa.</p>
+    <h3>Partite per competizione</h3>
+    ${tbl([['Competizione','name'],['G'],['V'],['N'],['P'],['GF'],['GS'],['DR'],['Gol a partita']], [...comp.map(([k, l]) => srow(l, st[k])), srow('<b>Totale</b>', T, ' class="sum"')])}
+    <p class="sub">Nell'eliminazione diretta le partite decise ai rigori contano come pareggi.</p>`;
+}
+
 /* expose for tests */
-window.__camp = {rr, standings, koRounds, koWinner, computeAwards, newCycle, girRounds, sqRounds, slRounds, slQualified, teamTable, S};
+window.__camp = {rr, standings, koRounds, koWinner, computeAwards, newCycle, girRounds, sqRounds, slRounds, slQualified, teamTable, S, cycleFacts, allFacts, koReach, vAlbo, vScheda, vClassifiche, loadAll};
 
 render();
 initStore();
